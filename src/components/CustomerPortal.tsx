@@ -12,7 +12,6 @@ import {
   normalizeMobile,
   buildUpiUri,
   buildGPayIntentUri,
-  buildGPayFallbackUri,
   buildPhonePeIntentUri,
   buildPaytmIntentUri,
   isValidUpiId,
@@ -1922,8 +1921,6 @@ export function OrderTabView() {
         upiId,
         payeeName: upiName,
         amount: effectivePayable,
-        tr: `TADKA${orderRef}${Date.now().toString(36).toUpperCase()}`,
-        note: `Order ${orderRef}`,
       })
     : '';
   const gpayUri = hasValidUpi
@@ -1931,17 +1928,6 @@ export function OrderTabView() {
         upiId,
         payeeName: upiName,
         amount: effectivePayable,
-        tr: `TADKA${orderRef}${Date.now().toString(36).toUpperCase()}`,
-        note: `Order ${orderRef}`,
-      })
-    : '';
-  const gpayFallbackUri = hasValidUpi
-    ? buildGPayFallbackUri({
-        upiId,
-        payeeName: upiName,
-        amount: effectivePayable,
-        tr: `TADKA${orderRef}${Date.now().toString(36).toUpperCase()}`,
-        note: `Order ${orderRef}`,
       })
     : '';
   const phonePeUri = hasValidUpi
@@ -1949,8 +1935,6 @@ export function OrderTabView() {
         upiId,
         payeeName: upiName,
         amount: effectivePayable,
-        tr: `TADKA${orderRef}${Date.now().toString(36).toUpperCase()}`,
-        note: `Order ${orderRef}`,
       })
     : '';
   const paytmUri = hasValidUpi
@@ -1958,8 +1942,6 @@ export function OrderTabView() {
         upiId,
         payeeName: upiName,
         amount: effectivePayable,
-        tr: `TADKA${orderRef}${Date.now().toString(36).toUpperCase()}`,
-        note: `Order ${orderRef}`,
       })
     : '';
   const customStandeeImg = (S.googleConfig?.upiQrImageUrl || '').trim();
@@ -2138,19 +2120,10 @@ export function OrderTabView() {
                       fontSize: '14px',
                       boxShadow: '0 2px 10px rgba(15, 157, 88, 0.4)',
                     }}
-                    onClick={(e) => {
+                    onClick={() => {
                       if (upiId) {
                         navigator.clipboard?.writeText(upiId);
-                        say(`Copied UPI ID: ${upiId} · Launching Google Pay... 🚀 (If bank limit error appears, tap 'Pay UPI ID' & paste!)`);
-                      }
-                      if (typeof window !== 'undefined' && /iPad|iPhone|iPod/.test(navigator.userAgent)) {
-                        e.preventDefault();
-                        window.location.href = gpayUri;
-                        if (gpayFallbackUri) {
-                          setTimeout(() => {
-                            window.location.href = gpayFallbackUri;
-                          }, 1200);
-                        }
+                        say(`Opening Google Pay for ₹${totalPayablePrepaid} 🚀`);
                       }
                     }}
                   >
@@ -4162,36 +4135,21 @@ export function BillTabView() {
             upiId,
             payeeName: upiName,
             amount: per,
-            tr: `TADKA${billRef}${Date.now().toString(36).toUpperCase()}`,
-            note: `Bill ${billRef}`,
           });
           const gpayUri = buildGPayIntentUri({
             upiId,
             payeeName: upiName,
             amount: per,
-            tr: `TADKA${billRef}${Date.now().toString(36).toUpperCase()}`,
-            note: `Bill ${billRef}`,
-          });
-          const gpayFallbackUri = buildGPayFallbackUri({
-            upiId,
-            payeeName: upiName,
-            amount: per,
-            tr: `TADKA${billRef}${Date.now().toString(36).toUpperCase()}`,
-            note: `Bill ${billRef}`,
           });
           const phonePeUri = buildPhonePeIntentUri({
             upiId,
             payeeName: upiName,
             amount: per,
-            tr: `TADKA${billRef}${Date.now().toString(36).toUpperCase()}`,
-            note: `Bill ${billRef}`,
           });
           const paytmUri = buildPaytmIntentUri({
             upiId,
             payeeName: upiName,
             amount: per,
-            tr: `TADKA${billRef}${Date.now().toString(36).toUpperCase()}`,
-            note: `Bill ${billRef}`,
           });
           const customStandeeImg = (S.googleConfig?.upiQrImageUrl || '').trim();
           const isValidStandeeUrl = Boolean(customStandeeImg && /^https?:\/\/.+/i.test(customStandeeImg));
@@ -4283,19 +4241,10 @@ export function BillTabView() {
                     fontSize: '14px',
                     boxShadow: '0 2px 10px rgba(15, 157, 88, 0.4)',
                   }}
-                  onClick={(e) => {
+                  onClick={() => {
                     if (upiId) {
                       navigator.clipboard?.writeText(upiId);
-                      say(`Copied UPI ID: ${upiId} · Launching Google Pay... 🚀 (If bank limit error appears, tap 'Pay UPI ID' & paste!)`);
-                    }
-                    if (typeof window !== 'undefined' && /iPad|iPhone|iPod/.test(navigator.userAgent)) {
-                      e.preventDefault();
-                      window.location.href = gpayUri;
-                      if (gpayFallbackUri) {
-                        setTimeout(() => {
-                          window.location.href = gpayFallbackUri;
-                        }, 1200);
-                      }
+                      say(`Opening Google Pay for ₹${per} 🚀`);
                     }
                   }}
                 >
