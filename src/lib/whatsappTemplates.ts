@@ -598,7 +598,7 @@ export function buildOrderWhatsAppPayload(params: {
   // Format UPI Link for prepaid
   const upiId =
     (googleConfig?.upiId || '').trim() ||
-    (activeWorkspaceSlug === 'bhart-dhab' ? 'pradeepparmar9022@okaxis' : 'pradeepparmar9022@okaxis');
+    (activeWorkspaceSlug === 'bhart-dhab' ? 'info.exoticaholidays@oksbi' : 'info.exoticaholidays@oksbi');
   const upiName = (googleConfig?.upiName || '').trim() || restaurantName;
   const paymentLink = buildUpiUri({
     upiId,

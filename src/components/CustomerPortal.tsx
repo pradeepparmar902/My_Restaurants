@@ -1900,15 +1900,15 @@ export function OrderTabView() {
     ? currentTableObj.active === false
     : isUrlInactive;
 
-  const rawUpiId = (S.googleConfig?.upiId || '').trim();
-  const effectiveUpiId = rawUpiId || (activeWorkspaceSlug === 'bhart-dhab' ? 'pradeepparmar9022@okaxis' : '');
-  const hasValidUpi = isValidUpiId(effectiveUpiId);
-  const upiId = hasValidUpi ? effectiveUpiId : '';
-  const isPersonal = isPersonalUpiHandle(upiId);
   const isBhartDhab =
     activeWorkspaceSlug === 'bhart-dhab' ||
     activeWorkspaceSlug === 'bharat-dhaba' ||
     activeWorkspaceSlug === 'bharat-dhab';
+  const rawUpiId = (S.googleConfig?.upiId || '').trim();
+  const effectiveUpiId = rawUpiId || (isBhartDhab ? 'info.exoticaholidays@oksbi' : '');
+  const hasValidUpi = isValidUpiId(effectiveUpiId);
+  const upiId = hasValidUpi ? effectiveUpiId : '';
+  const isPersonal = isPersonalUpiHandle(upiId);
   const rawUpiName = (S.googleConfig?.upiName || '').trim();
   const upiName = (
     rawUpiName && (!isBhartDhab || (rawUpiName !== 'Tadka Truck' && rawUpiName !== 'Restaurant'))
@@ -4114,16 +4114,16 @@ export function BillTabView() {
             Payment QR code is locked. Please ask your waiter or captain to activate Table {S.activeTable}.
           </p>
         </div>
-      ) : S.pm === 'UPI' && ((S.googleConfig.upiId || '').trim() || activeWorkspaceSlug === 'bhart-dhab') ? (
+      ) : S.pm === 'UPI' && ((S.googleConfig.upiId || '').trim() || activeWorkspaceSlug === 'bhart-dhab' || activeWorkspaceSlug === 'bharat-dhaba' || activeWorkspaceSlug === 'bharat-dhab') ? (
         (() => {
-          const upiId =
-            (S.googleConfig.upiId || '').trim() ||
-            (activeWorkspaceSlug === 'bhart-dhab' ? 'pradeepparmar9022@okaxis' : '');
-          const isPersonal = isPersonalUpiHandle(upiId);
           const isBhart =
             activeWorkspaceSlug === 'bhart-dhab' ||
             activeWorkspaceSlug === 'bharat-dhaba' ||
             activeWorkspaceSlug === 'bharat-dhab';
+          const upiId =
+            (S.googleConfig.upiId || '').trim() ||
+            (isBhart ? 'info.exoticaholidays@oksbi' : '');
+          const isPersonal = isPersonalUpiHandle(upiId);
           const rawUpiName = (S.googleConfig?.upiName || '').trim();
           const upiName = (
             rawUpiName && (!isBhart || (rawUpiName !== 'Tadka Truck' && rawUpiName !== 'Restaurant'))

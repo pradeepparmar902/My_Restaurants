@@ -3788,7 +3788,7 @@ export function SuperAdminPortalView() {
               <b>Next step when Google approves profile:</b>
               <ol style={{ margin: '4px 0 0 16px', padding: 0 }}>
                 <li>Open Google Pay &amp; Wallet Console &rarr; <b>Integrations</b> tab.</li>
-                <li>Add verified UPI ID: <code>pradeepparmar9022@okaxis</code></li>
+                <li>Add verified UPI ID: <code>info.exoticaholidays@oksbi</code></li>
                 <li>Configure Callback / Webhook: <code>https://my-restaurants-zeta.vercel.app/api/payments/webhook</code></li>
               </ol>
             </div>
@@ -5666,7 +5666,7 @@ export function WhatsAppTemplatesManagerSection() {
   // Sample data dictionary for live preview
   const sampleData = useMemo(() => {
     const restName = S.googleConfig.restaurantName || 'Bhart Dhab';
-    const upiId = S.googleConfig.upiId || 'pradeepparmar9022@okaxis';
+    const upiId = S.googleConfig.upiId || 'info.exoticaholidays@oksbi';
     const gstRate = S.googleConfig.gstRate ?? 5;
     const subtotal = 240;
     const discount = 50;
@@ -6349,7 +6349,7 @@ export function AdminPortalView() {
     activeWorkspaceSlug === 'bharat-dhab';
   const defaultRestaurantName = isBhartDhab ? 'Bharat Dhaba' : 'Tadka Truck';
   const defaultUpiName = isBhartDhab ? 'Bharat Dhaba' : 'Tadka Truck';
-  const defaultUpiId = isBhartDhab ? 'pradeepparmar9022@okaxis' : '';
+  const defaultUpiId = isBhartDhab ? 'info.exoticaholidays@oksbi' : '';
   const defaultIgHandle = isBhartDhab ? '@bharatdhaba' : '@tadkatruck';
   const defaultSocTag = isBhartDhab ? '#BharatDhaba @bharatdhaba' : '#TadkaTruck @tadkatruck';
 
