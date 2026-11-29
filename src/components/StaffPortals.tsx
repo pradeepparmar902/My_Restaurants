@@ -6348,7 +6348,7 @@ export function AdminPortalView() {
     activeWorkspaceSlug === 'bharat-dhaba' ||
     activeWorkspaceSlug === 'bharat-dhab';
   const defaultRestaurantName = isBhartDhab ? 'Bharat Dhaba' : 'Tadka Truck';
-  const defaultUpiName = isBhartDhab ? 'Bharat Dhaba' : 'Tadka Truck';
+  const defaultUpiName = isBhartDhab ? 'EXOTICA HOLIDAYS' : 'Tadka Truck';
   const defaultUpiId = isBhartDhab ? 'info.exoticaholidays@oksbi' : '';
   const defaultIgHandle = isBhartDhab ? '@bharatdhaba' : '@tadkatruck';
   const defaultSocTag = isBhartDhab ? '#BharatDhaba @bharatdhaba' : '#TadkaTruck @tadkatruck';
@@ -6412,11 +6412,13 @@ export function AdminPortalView() {
     return st || defaultSocTag;
   });
   const [upiIdInput, setUpiIdInput] = useState(() => {
-    return S.googleConfig.upiId || defaultUpiId;
+    const raw = S.googleConfig.upiId;
+    if (isBhartDhab && (!raw || raw === 'pradeepparmar9022@okaxis')) return 'info.exoticaholidays@oksbi';
+    return raw || defaultUpiId;
   });
   const [upiNameInput, setUpiNameInput] = useState(() => {
     const uName = S.googleConfig.upiName;
-    if (isBhartDhab && (!uName || uName === 'Tadka Truck')) return 'Bharat Dhaba';
+    if (isBhartDhab && (!uName || uName === 'Tadka Truck' || uName === 'PRADEEP PARMAR')) return 'EXOTICA HOLIDAYS';
     return uName || defaultUpiName;
   });
   const [upiQrImageUrlInput, setUpiQrImageUrlInput] = useState(
@@ -6528,13 +6530,18 @@ export function AdminPortalView() {
       );
     }
     if (!dirtyFieldsRef.current.has('upiId')) {
-      setUpiIdInput(S.googleConfig.upiId || defaultUpiId);
+      const uId = S.googleConfig.upiId;
+      setUpiIdInput(
+        isBhartDhab && (!uId || uId === 'pradeepparmar9022@okaxis')
+          ? 'info.exoticaholidays@oksbi'
+          : uId || defaultUpiId
+      );
     }
     if (!dirtyFieldsRef.current.has('upiName')) {
       const uName = S.googleConfig.upiName;
       setUpiNameInput(
-        isBhartDhab && (!uName || uName === 'Tadka Truck')
-          ? 'Bharat Dhaba'
+        isBhartDhab && (!uName || uName === 'Tadka Truck' || uName === 'PRADEEP PARMAR')
+          ? 'EXOTICA HOLIDAYS'
           : uName || defaultUpiName
       );
     }

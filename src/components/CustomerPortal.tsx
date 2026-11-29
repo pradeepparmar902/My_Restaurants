@@ -1905,15 +1905,18 @@ export function OrderTabView() {
     activeWorkspaceSlug === 'bharat-dhaba' ||
     activeWorkspaceSlug === 'bharat-dhab';
   const rawUpiId = (S.googleConfig?.upiId || '').trim();
-  const effectiveUpiId = rawUpiId || (isBhartDhab ? 'info.exoticaholidays@oksbi' : '');
+  const effectiveUpiId =
+    rawUpiId && rawUpiId !== 'pradeepparmar9022@okaxis'
+      ? rawUpiId
+      : (isBhartDhab ? 'info.exoticaholidays@oksbi' : (rawUpiId || ''));
   const hasValidUpi = isValidUpiId(effectiveUpiId);
   const upiId = hasValidUpi ? effectiveUpiId : '';
   const isPersonal = isPersonalUpiHandle(upiId);
   const rawUpiName = (S.googleConfig?.upiName || '').trim();
   const upiName = (
-    rawUpiName && (!isBhartDhab || (rawUpiName !== 'Tadka Truck' && rawUpiName !== 'Restaurant'))
+    rawUpiName && (!isBhartDhab || (rawUpiName !== 'Tadka Truck' && rawUpiName !== 'Restaurant' && rawUpiName !== 'PRADEEP PARMAR'))
       ? rawUpiName
-      : (isBhartDhab ? 'Bharat Dhaba' : (S.googleConfig?.restaurantName || 'Restaurant'))
+      : (isBhartDhab ? 'EXOTICA HOLIDAYS' : (S.googleConfig?.restaurantName || 'Restaurant'))
   ).trim();
   const orderRef = S.sess?.no ? `T${S.activeTable || 1}C${S.sess.no}` : `T${S.activeTable || 1}`;
   const upiUri = hasValidUpi
@@ -4120,15 +4123,17 @@ export function BillTabView() {
             activeWorkspaceSlug === 'bhart-dhab' ||
             activeWorkspaceSlug === 'bharat-dhaba' ||
             activeWorkspaceSlug === 'bharat-dhab';
+          const rawUpiId = (S.googleConfig?.upiId || '').trim();
           const upiId =
-            (S.googleConfig.upiId || '').trim() ||
-            (isBhart ? 'info.exoticaholidays@oksbi' : '');
+            rawUpiId && rawUpiId !== 'pradeepparmar9022@okaxis'
+              ? rawUpiId
+              : (isBhart ? 'info.exoticaholidays@oksbi' : (rawUpiId || ''));
           const isPersonal = isPersonalUpiHandle(upiId);
           const rawUpiName = (S.googleConfig?.upiName || '').trim();
           const upiName = (
-            rawUpiName && (!isBhart || (rawUpiName !== 'Tadka Truck' && rawUpiName !== 'Restaurant'))
+            rawUpiName && (!isBhart || (rawUpiName !== 'Tadka Truck' && rawUpiName !== 'Restaurant' && rawUpiName !== 'PRADEEP PARMAR'))
               ? rawUpiName
-              : (isBhart ? 'Bharat Dhaba' : (S.googleConfig?.restaurantName || 'Restaurant'))
+              : (isBhart ? 'EXOTICA HOLIDAYS' : (S.googleConfig?.restaurantName || 'Restaurant'))
           ).trim();
           const billRef = S.sess?.no ? `T${S.activeTable || 1}C${S.sess.no}` : `T${S.activeTable || 1}`;
           const upiUri = buildUpiUri({

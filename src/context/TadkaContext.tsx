@@ -4270,8 +4270,16 @@ export function TadkaProvider({
           ...(tenantCfg.ownerMobile
             ? { ownerMobile: tenantCfg.ownerMobile }
             : {}),
-          ...(tenantCfg.upiId ? { upiId: tenantCfg.upiId } : {}),
-          ...(tenantCfg.upiName ? { upiName: tenantCfg.upiName } : {}),
+          upiId:
+            tenantCfg.upiId ||
+            (slug === 'bhart-dhab' && (!prev.googleConfig.upiId || prev.googleConfig.upiId === 'pradeepparmar9022@okaxis')
+              ? 'info.exoticaholidays@oksbi'
+              : prev.googleConfig.upiId),
+          upiName:
+            tenantCfg.upiName ||
+            (slug === 'bhart-dhab' && (!prev.googleConfig.upiName || prev.googleConfig.upiName === 'Tadka Truck' || prev.googleConfig.upiName === 'PRADEEP PARMAR')
+              ? 'EXOTICA HOLIDAYS'
+              : prev.googleConfig.upiName),
           appsScriptWebAppUrl:
             tenantCfg.appsScriptWebAppUrl ||
             (!isDifferentWorkspace ? prev.googleConfig.appsScriptWebAppUrl : '') ||
