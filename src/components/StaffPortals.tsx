@@ -180,7 +180,10 @@ export function ChefPortalView() {
           <li>
             <b>Live Order Queue:</b> Customer QR orders and Waiter-booked orders
             appear here automatically every few seconds with <b>Counter #</b>,{' '}
-            <b>Table #</b>, and Round number.
+            <b>Table #</b>, and Round number. <i>Note:</i> If{' '}
+            <b>Postpaid Waiter Approval Mode</b> is ON, customer orders appear
+            here only after a Waiter taps <b>Approve &amp; Send to Chef</b> (and
+            in <b>Prepaid Mode</b>, only after payment is verified).
           </li>
           <li>
             <b>🔥 Rush &amp; VIP Priority:</b> Orders tagged <code>RUSH</code> or{' '}
@@ -546,6 +549,16 @@ export function WaiterPortalView() {
           📘 Waiter Process &amp; Service Guide Notes (Tap to view)
         </summary>
         <ol style={{ margin: '8px 0 4px', paddingLeft: '18px', lineHeight: 1.6 }}>
+          <li>
+            <b>✅ Approvals Tab (Postpaid Waiter Approval Mode):</b> When{' '}
+            <b>Waiter Approval Mode</b> is enabled under Postpaid settings,
+            customer QR orders land in the <b>✅ Approvals</b> tab first (hidden
+            from the Chef). Verify the table &amp; items with the guest, then
+            tap <b>✅ Approve &amp; Send to Chef</b> to release the order to the
+            kitchen, or <b>❌ Reject</b> to cancel fake/duplicate orders. Orders
+            you place via <i>Book Order</i> skip approval and go straight to the
+            Chef.
+          </li>
           <li>
             <b>🛎️ Ready to Serve Tab:</b> When Chef marks an order <b>Ready</b>,
             match the <b>Counter #</b> and <b>Table #</b> with the guest, serve
@@ -3281,9 +3294,13 @@ function CustomerGuideNotesContent() {
           <b>🧾 Order Tab (Live Kitchen Status &amp; Group Ordering):</b> Guests
           receive a single <b>Counter Number</b> (e.g. <code>C1</code>) for their
           entire visit. They see live status (
-          <i>Received → Cooking → Ready → Delivered</i>), can order additional
-          rounds anytime before paying, and can invite tablemates by mobile
-          number so everyone&apos;s orders club into one bill.
+          <i>
+            Waiting for Waiter Approval (if enabled) → Received → Cooking →
+            Ready → Delivered
+          </i>
+          ), can order additional rounds anytime before paying, and can invite
+          tablemates by mobile number so everyone&apos;s orders club into one
+          bill.
         </li>
         <li>
           <b>🎁 Rewards Tab (Stars, Reels &amp; Google Reviews):</b> Guests track
@@ -3407,6 +3424,14 @@ export function OwnerPortalView() {
             <b>💳 Live &amp; Pending Bills:</b> Monitor today&apos;s live
             orders, filter by business date, counter, table, or customer mobile,
             and tag offline <b>Cash / Card / UPI</b> payments as Paid.
+          </li>
+          <li>
+            <b>⚡ Billing Model &amp; 🛎️ Postpaid Waiter Approval Mode:</b>{' '}
+            Switch between <b>Postpaid</b> (cook first, pay at exit) and{' '}
+            <b>Prepaid</b> (pay before cooking). Under <b>Postpaid</b>, you can
+            check <b>Waiter Approval Mode</b> so customer QR orders go to the{' '}
+            <b>Waiter&apos;s ✅ Approvals</b> tab first — only after the waiter
+            approves does the order enter the <b>Chef KDS</b>.
           </li>
           <li>
             <b>🎟️ Counter Number Mode (Auto vs Manual):</b> Use <b>Auto</b> (
@@ -7117,6 +7142,17 @@ export function AdminPortalView() {
               <b>🍽️ Menu Admin &amp; 📱 Tables &amp; QR Generator:</b> Add or edit
               dishes (with language translations, dietary dropdown, and item GST %)
               and print Table QR posters for dine-in tables.
+            </li>
+            <li>
+              <b>⚡ Billing Model &amp; 🛎️ Waiter Approval Mode:</b> Under{' '}
+              <b>Payment &amp; Billing Hub</b>, choose <b>Postpaid (Dine-in)</b>{' '}
+              or <b>Prepaid (Pay First)</b>. In Postpaid mode, enable{' '}
+              <b>🛎️ Waiter Approval Mode</b> to require waiter confirmation (
+              <i>
+                Customer Places Order → Waiter Approvals Tab → Approve &amp;
+                Send to Chef → Chef KDS
+              </i>
+              ) and click <b>Save &amp; Sync</b>.
             </li>
             <li>
               <b>📣 Social Media, Google Review &amp; Direct UPI:</b> Save your
