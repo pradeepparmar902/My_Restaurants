@@ -109,6 +109,8 @@ interface TadkaContextValue {
   cancelWaiter: () => void;
   doPay: (method: PaymentMethod, by: 'app' | 'owner') => void;
   confirmPrepaidOrder: (counterNoOrOrderId: string, paymentMethod?: PaymentMethod) => void;
+  approveWaiterOrder: (orderId: string) => void;
+  rejectWaiterOrder: (orderId: string) => void;
   reportCustomerPrepaidPayment: (utr?: string) => void;
   paySamp: (index: number) => void;
   sendBill: (rawMob: string) => void;
@@ -291,7 +293,7 @@ export function TadkaProvider({
   const sheetOrdersTodayRef = useRef<PulledSheetOrder[]>([]);
   sheetOrdersTodayRef.current = sheetOrdersToday;
   const pendingOrderOverridesRef = useRef<
-    Record<string, { st?: 1 | 2 | 3 | 4 | 5; rush?: boolean; until: number }>
+    Record<string, { st?: 1 | 2 | 3 | 4 | 5; rush?: boolean; waiterApprovalPending?: boolean; until: number }>
   >({});
   const [proofSubmissions, setProofSubmissions] = useState<
     SocialProofSubmission[]
@@ -1201,6 +1203,8 @@ export function TadkaProvider({
         const orderSeq = baseOrders.length + 1;
         const orderId = `ord-${Date.now()}-${orderSeq}`;
         const isPrepaid = prev.googleConfig?.billingModel === 'prepaid';
+        const needsWaiterApproval =
+          !isPrepaid && Boolean(prev.googleConfig?.postpaidWaiterApproval);
 
         const newOrder = {
           id: orderId,
@@ -1215,6 +1219,7 @@ export function TadkaProvider({
           createdAt: nowIso,
           paymentPending: isPrepaid,
           prepaid: isPrepaid,
+          waiterApprovalPending: needsWaiterApproval,
         };
 
         const { dateFormatted, timeFormatted } = formatIndianDateTime(nowIso);
@@ -1244,7 +1249,11 @@ export function TadkaProvider({
             itemsDetailed: summary,
             totalItemsQty: totalQty,
             orderSubtotal: ordSub,
-            orderStatus: isPrepaid ? 'Pending Payment' : 'Received',
+            orderStatus: isPrepaid
+              ? 'Pending Payment'
+              : needsWaiterApproval
+                ? 'Pending Waiter Approval'
+                : 'Received',
             billStatus: 'UNPAID' as const,
             paymentMethod: isPrepaid ? 'Pending (Prepaid)' : 'Pending',
             createdAt: nowIso,
@@ -2571,6 +2580,100 @@ export function TadkaProvider({
     [S, pushUpdatedSheetOrder, say, updateState]
   );
 
+  const approveWaiterOrder = useCallback(
+    (orderId: string) => {
+      const targetId = (orderId || '').trim();
+      if (!targetId) return;
+
+      let matchedCount = 0;
+      const updatedSheetOrders = sheetOrdersTodayRef.current.map((po) => {
+        if (po.id === targetId && po.waiterApprovalPending) {
+          matchedCount++;
+          const updatedPo: PulledSheetOrder = {
+            ...po,
+            waiterApprovalPending: false,
+            st: 1,
+          };
+          pendingOrderOverridesRef.current[po.id] = {
+            ...pendingOrderOverridesRef.current[po.id],
+            waiterApprovalPending: false,
+            st: 1,
+            until: Date.now() + 20000,
+          };
+          pushUpdatedSheetOrder(updatedPo);
+          return updatedPo;
+        }
+        return po;
+      });
+
+      if (matchedCount > 0) {
+        sheetOrdersTodayRef.current = updatedSheetOrders;
+        setSheetOrdersToday(updatedSheetOrders);
+      }
+
+      updateState((prev) => ({
+        ...prev,
+        orders: prev.orders.map((o) =>
+          o.id === targetId ? { ...o, waiterApprovalPending: false, st: 1 } : o
+        ),
+        dailyOrderHistory: (prev.dailyOrderHistory || []).map((h) =>
+          h.id === targetId && h.orderStatus === 'Pending Waiter Approval'
+            ? { ...h, orderStatus: 'Received' }
+            : h
+        ),
+      }));
+
+      say('Order approved by waiter & sent to Chef KDS ✅👨‍🍳');
+    },
+    [pushUpdatedSheetOrder, say, updateState]
+  );
+
+  const rejectWaiterOrder = useCallback(
+    (orderId: string) => {
+      const targetId = (orderId || '').trim();
+      if (!targetId) return;
+
+      let matchedCount = 0;
+      const updatedSheetOrders = sheetOrdersTodayRef.current.map((po) => {
+        if (po.id === targetId) {
+          matchedCount++;
+          const updatedPo: PulledSheetOrder = {
+            ...po,
+            waiterApprovalPending: false,
+            st: 5,
+          };
+          pendingOrderOverridesRef.current[po.id] = {
+            ...pendingOrderOverridesRef.current[po.id],
+            waiterApprovalPending: false,
+            st: 5,
+            until: Date.now() + 20000,
+          };
+          pushUpdatedSheetOrder(updatedPo);
+          return updatedPo;
+        }
+        return po;
+      });
+
+      if (matchedCount > 0) {
+        sheetOrdersTodayRef.current = updatedSheetOrders;
+        setSheetOrdersToday(updatedSheetOrders);
+      }
+
+      updateState((prev) => ({
+        ...prev,
+        orders: prev.orders.map((o) =>
+          o.id === targetId ? { ...o, waiterApprovalPending: false, st: 5 } : o
+        ),
+        dailyOrderHistory: (prev.dailyOrderHistory || []).map((h) =>
+          h.id === targetId ? { ...h, orderStatus: 'Cancelled' } : h
+        ),
+      }));
+
+      say('Order rejected & cancelled ❌');
+    },
+    [pushUpdatedSheetOrder, say, updateState]
+  );
+
 
 
   const reportCustomerPrepaidPayment = useCallback(
@@ -3753,7 +3856,10 @@ export function TadkaProvider({
           }
           const stSynced = ov.st === undefined || po.st === ov.st;
           const rushSynced = ov.rush === undefined || po.rush === ov.rush;
-          if (stSynced && rushSynced) {
+          const waiterAppSynced =
+            ov.waiterApprovalPending === undefined ||
+            Boolean(po.waiterApprovalPending) === ov.waiterApprovalPending;
+          if (stSynced && rushSynced && waiterAppSynced) {
             delete pendingOrderOverridesRef.current[po.id];
             return po;
           }
@@ -3761,6 +3867,8 @@ export function TadkaProvider({
             ...po,
             st: ov.st ?? po.st,
             rush: ov.rush ?? po.rush,
+            waiterApprovalPending:
+              ov.waiterApprovalPending ?? po.waiterApprovalPending,
           };
         };
 
@@ -3820,12 +3928,25 @@ export function TadkaProvider({
 
             if (matchingSheetOrders.length > 0) {
               const updatedOrders = prev.orders.map((existing) => {
-                const match = matchingSheetOrders.find(
+                const match = parsedSheetOrders.find(
                   (po) => po.id === existing.id
                 );
-                return match && match.st !== existing.st
-                  ? { ...existing, st: match.st }
-                  : existing;
+                if (!match) return existing;
+                if (
+                  match.st !== existing.st ||
+                  Boolean(match.waiterApprovalPending) !==
+                    Boolean(existing.waiterApprovalPending) ||
+                  Boolean(match.paymentPending) !==
+                    Boolean(existing.paymentPending)
+                ) {
+                  return {
+                    ...existing,
+                    st: match.st,
+                    waiterApprovalPending: match.waiterApprovalPending,
+                    paymentPending: match.paymentPending,
+                  };
+                }
+                return existing;
               });
               const existingIds = new Set(updatedOrders.map((o) => o.id));
               const newFromSheet = matchingSheetOrders.filter(
@@ -3849,6 +3970,9 @@ export function TadkaProvider({
                     orderedByMob: po.orderedByMob,
                     vip: po.vip,
                     rush: po.rush,
+                    paymentPending: po.paymentPending,
+                    prepaid: po.prepaid,
+                    waiterApprovalPending: po.waiterApprovalPending,
                     createdAt: new Date().toISOString(),
                   };
                 });
@@ -4367,6 +4491,8 @@ export function TadkaProvider({
         cancelWaiter,
         doPay,
         confirmPrepaidOrder,
+        approveWaiterOrder,
+        rejectWaiterOrder,
         reportCustomerPrepaidPayment,
         paySamp,
         sendBill,

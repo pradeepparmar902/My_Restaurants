@@ -2,7 +2,7 @@ export type Language = 'en' | 'hi' | 'gu' | (string & {});
 export type PortalRole = 'c' | 'k' | 'w' | 'o' | 'a' | 'sa';
 export type StaffRoleName = 'Admin' | 'Manager' | 'Chef' | 'Waiter' | 'Reception';
 export type CustomerTab = 'menu' | 'order' | 'reward' | 'bill';
-export type WaiterTab = 'serve' | 'book' | 'prepaid';
+export type WaiterTab = 'serve' | 'book' | 'prepaid' | 'approvals';
 export type CounterMode = 'auto' | 'manual';
 export type PaymentMethod = 'UPI' | 'Card' | 'Net banking' | 'Cash at counter' | 'Cash' | 'Card machine' | 'UPI at counter';
 
@@ -60,6 +60,7 @@ export interface OrderRound {
   deliveredBy?: string;
   paymentPending?: boolean; // In prepaid mode: true until marked as paid
   prepaid?: boolean; // true if placed in prepaid mode
+  waiterApprovalPending?: boolean; // In postpaid waiter-approval mode: true until waiter approves for kitchen
   customerPaidReported?: boolean; // true once customer taps 'I Have Paid'
   customerUtr?: string; // Optional 12-digit UPI reference number entered by customer
   paymentReportedAt?: string; // Timestamp when customer submitted payment confirmation
@@ -225,6 +226,7 @@ export interface GoogleCloudStorageConfig {
   upiName?: string;
   upiQrImageUrl?: string; // Optional custom physical standee / Soundbox QR photo
   billingModel?: 'prepaid' | 'postpaid'; // 'prepaid' = QSR / Food Court pay first, 'postpaid' = Dine-in pay later
+  postpaidWaiterApproval?: boolean; // When true in postpaid mode, customer orders require waiter approval before entering Chef KDS
   gstEnabled?: boolean;
   gstRate?: number;
   gstMode?: 'bill' | 'item';

@@ -99,7 +99,7 @@ export function ChefPortalView() {
     >();
 
     sheetOrdersToday.forEach((po) => {
-      if (po.paymentPending) return;
+      if (po.paymentPending || po.waiterApprovalPending) return;
       map.set(po.id, {
         id: po.id,
         counterNo: po.counterNo || 'Pending',
@@ -115,7 +115,7 @@ export function ChefPortalView() {
     });
 
     S.orders.forEach((o) => {
-      if (o.paymentPending) return;
+      if (o.paymentPending || o.waiterApprovalPending) return;
       if (!map.has(o.id)) {
         map.set(o.id, {
           id: o.id,
@@ -310,6 +310,8 @@ export function WaiterPortalView() {
     bookWaiter,
     updateWorkspaceTable,
     updateOrderItemQty,
+    approveWaiterOrder,
+    rejectWaiterOrder,
     say,
   } = useTadka();
   const [wnoInput, setWnoInput] = useState('');
@@ -378,6 +380,52 @@ export function WaiterPortalView() {
     return count;
   })();
 
+  const pendingApprovalList = (() => {
+    const map = new Map<
+      string,
+      {
+        id: string;
+        counterNo: string;
+        table: number;
+        round: number;
+        mob: string;
+        it: Record<number, number>;
+        prices?: Record<number, number>;
+        time: string;
+      }
+    >();
+    sheetOrdersToday.forEach((po) => {
+      if (po.waiterApprovalPending && po.st !== 5) {
+        map.set(po.id, {
+          id: po.id,
+          counterNo: po.counterNo || 'Pending',
+          table: po.table || 1,
+          round: po.round || 1,
+          mob: po.orderedByMob || po.principalMob || 'Guest',
+          it: po.it,
+          prices: po.prices,
+          time: po.timeFormatted || po.receivedTime || '',
+        });
+      }
+    });
+    S.orders.forEach((o) => {
+      if (o.waiterApprovalPending && o.st !== 5 && !map.has(o.id)) {
+        map.set(o.id, {
+          id: o.id,
+          counterNo: S.sess?.no || 'Pending',
+          table: S.activeTable,
+          round: o.k,
+          mob: o.orderedByMob || S.sess?.mob || 'Guest',
+          it: o.it,
+          prices: o.prices,
+          time: o.createdAt ? formatIndianDateTime(o.createdAt).timeFormatted : '',
+        });
+      }
+    });
+    return Array.from(map.values());
+  })();
+  const pendingApprovalCount = pendingApprovalList.length;
+
   const waiterItemCount = Object.values(S.WD).reduce((a, b) => a + b, 0);
   const waiterDraftTotal = S.menu.reduce(
     (a, m) => a + (S.WD[m.id] || 0) * m.p,
@@ -386,7 +434,7 @@ export function WaiterPortalView() {
 
   return (
     <>
-      <div className="row" style={{ marginBottom: '12px' }}>
+      <div className="row" style={{ marginBottom: '12px', flexWrap: 'wrap', gap: '6px' }}>
         <button
           className={`chip ${S.wtab === 'serve' ? 'on' : ''}`}
           style={{ flex: 1 }}
@@ -394,6 +442,30 @@ export function WaiterPortalView() {
         >
           🛎️ Ready to serve{readyCount ? ` (${readyCount})` : ''}
         </button>
+        {(S.googleConfig.postpaidWaiterApproval || pendingApprovalCount > 0) && (
+          <button
+            className={`chip ${S.wtab === 'approvals' ? 'on' : ''}`}
+            style={{ flex: 1, position: 'relative' }}
+            onClick={() => setWTab('approvals')}
+          >
+            ✅ Approvals
+            {pendingApprovalCount > 0 && (
+              <span
+                style={{
+                  marginLeft: '6px',
+                  background: '#f59e0b',
+                  color: '#000',
+                  borderRadius: '10px',
+                  padding: '1px 6px',
+                  fontSize: '11px',
+                  fontWeight: 'bold',
+                }}
+              >
+                {pendingApprovalCount}
+              </span>
+            )}
+          </button>
+        )}
         <button
           className={`chip ${S.wtab === 'prepaid' ? 'on' : ''}`}
           style={{ flex: 1, position: 'relative' }}
@@ -424,6 +496,24 @@ export function WaiterPortalView() {
           📝 Book order
         </button>
       </div>
+
+      {pendingApprovalCount > 0 && S.wtab !== 'approvals' && (
+        <div
+          className="wa"
+          style={{
+            margin: '0 0 12px',
+            background: 'linear-gradient(135deg, rgba(16,185,129,0.2), rgba(245,158,11,0.18))',
+            border: '1px solid #10b981',
+            cursor: 'pointer',
+          }}
+          onClick={() => setWTab('approvals')}
+        >
+          <b>🛎️ {pendingApprovalCount} Postpaid Order(s) Waiting for Waiter Approval</b>
+          <p className="mu" style={{ margin: '4px 0 0', fontSize: '12px' }}>
+            Tap here to review and approve orders so they enter the Chef kitchen queue.
+          </p>
+        </div>
+      )}
 
       {pendingPrepaidCount > 0 && S.wtab !== 'prepaid' && (
         <div
@@ -487,7 +577,92 @@ export function WaiterPortalView() {
         </ol>
       </details>
 
-      {S.wtab === 'prepaid' ? (
+      {S.wtab === 'approvals' ? (
+        <>
+          <div
+            className="hero"
+            style={{ background: 'linear-gradient(135deg,#059669,#0d9488)' }}
+          >
+            <h1>✅ Waiter Order Approvals</h1>
+            <p>
+              {pendingApprovalCount > 0
+                ? `${pendingApprovalCount} customer postpaid order(s) waiting for your confirmation before cooking.`
+                : 'All customer orders have been approved. No pending approvals.'}
+            </p>
+          </div>
+          {pendingApprovalList.length === 0 ? (
+            <div className="card" style={{ textAlign: 'center', padding: '24px' }}>
+              <div style={{ fontSize: '32px', marginBottom: '6px' }}>✅</div>
+              <b>No orders pending approval</b>
+              <p className="mu" style={{ fontSize: '12px', marginTop: '4px' }}>
+                When a customer places a postpaid order while Waiter Approval Mode is active, it will appear here for you to verify and send to the Chef.
+              </p>
+            </div>
+          ) : (
+            pendingApprovalList.map((ord) => {
+              const itemsText = Object.entries(ord.it)
+                .map(([idStr, qty]) => {
+                  const dish = S.menu.find((m) => m.id === Number(idStr));
+                  return `${qty}× ${dish?.n.en || `Item #${idStr}`}`;
+                })
+                .join(' · ');
+              const ordTotal = Object.entries(ord.it).reduce((sum, [idStr, qty]) => {
+                const id = Number(idStr);
+                const price = ord.prices?.[id] ?? S.menu.find((m) => m.id === id)?.p ?? 0;
+                return sum + price * qty;
+              }, 0);
+              return (
+                <div
+                  key={ord.id}
+                  className="card"
+                  style={{
+                    borderLeft: '4px solid #f59e0b',
+                    marginBottom: '10px',
+                  }}
+                >
+                  <div className="row sp">
+                    <div>
+                      <b>
+                        Table {ord.table} · Counter {ord.counterNo} · Order #{ord.round}
+                      </b>
+                      <div className="mu" style={{ fontSize: '12px', marginTop: '2px' }}>
+                        📱 {ord.mob} {ord.time ? `· 🕒 ${ord.time}` : ''}
+                      </div>
+                    </div>
+                    <span
+                      className="tag hot"
+                      style={{ background: '#f59e0b', color: '#000', fontWeight: 'bold' }}
+                    >
+                      ₹{ordTotal}
+                    </span>
+                  </div>
+                  <p style={{ margin: '10px 0', fontSize: '13.5px', fontWeight: 500 }}>
+                    {itemsText || 'Order items'}
+                  </p>
+                  <div className="row" style={{ gap: '8px' }}>
+                    <button
+                      type="button"
+                      className="btn alt"
+                      style={{ flex: 2, background: '#10b981', color: '#fff' }}
+                      onClick={() => approveWaiterOrder(ord.id)}
+                    >
+                      ✅ Approve &amp; Send to Chef
+                    </button>
+                    <button
+                      type="button"
+                      className="btn ghost"
+                      style={{ flex: 1, color: '#ef4444', borderColor: '#ef4444' }}
+                      onClick={() => rejectWaiterOrder(ord.id)}
+                    >
+                      ❌ Reject
+                    </button>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </>
+      ) : S.wtab === 'prepaid' ? (
         <PendingPrepaidOrdersQueue />
       ) : S.wtab === 'serve' ? (
         <>
@@ -3318,6 +3493,50 @@ export function OwnerPortalView() {
             <span style={{ fontSize: '10px', opacity: 0.8 }}>Pay before cooking</span>
           </button>
         </div>
+
+        {S.googleConfig.billingModel !== 'prepaid' && (
+          <label
+            style={{
+              display: 'flex',
+              alignItems: 'flex-start',
+              gap: '10px',
+              padding: '10px 12px',
+              borderRadius: '10px',
+              background: S.googleConfig.postpaidWaiterApproval
+                ? 'rgba(16, 185, 129, 0.14)'
+                : 'rgba(255,255,255,0.03)',
+              border: S.googleConfig.postpaidWaiterApproval
+                ? '1px solid #10b981'
+                : '1px solid #333',
+              cursor: 'pointer',
+              marginTop: '6px',
+            }}
+          >
+            <input
+              type="checkbox"
+              checked={Boolean(S.googleConfig.postpaidWaiterApproval)}
+              onChange={async (e) => {
+                const enabled = e.target.checked;
+                saveGoogleConfig({ postpaidWaiterApproval: enabled });
+                await syncToGoogleSheets({ postpaidWaiterApproval: enabled });
+                say(
+                  enabled
+                    ? 'Postpaid Waiter Approval Mode enabled ✅ (Orders require waiter approval before Chef)'
+                    : 'Postpaid Waiter Approval Mode disabled (Orders go directly to Chef)'
+                );
+              }}
+              style={{ marginTop: '3px', width: '16px', height: '16px', accentColor: '#10b981' }}
+            />
+            <div>
+              <div style={{ fontWeight: 'bold', fontSize: '13px' }}>
+                🛎️ Waiter Approval Mode (Postpaid)
+              </div>
+              <div className="mu" style={{ fontSize: '11px', marginTop: '2px' }}>
+                When checked, customer postpaid orders go to the <b>Waiter Approval Queue</b> first. Only after the waiter approves will the order move to the <b>Chef KDS</b>.
+              </div>
+            </div>
+          </label>
+        )}
       </CollapsibleSection>
 
       <CollapsibleSection
@@ -6437,6 +6656,9 @@ export function AdminPortalView() {
   const [billingModelInput, setBillingModelInput] = useState<'prepaid' | 'postpaid'>(
     S.googleConfig.billingModel || 'postpaid'
   );
+  const [postpaidWaiterApprovalInput, setPostpaidWaiterApprovalInput] = useState<boolean>(
+    Boolean(S.googleConfig.postpaidWaiterApproval)
+  );
   const [paymentHubTab, setPaymentHubTab] = useState<'qr_upi' | 'recon' | 'webhook'>('qr_upi');
 
   // Track fields being actively edited so background Google Sheets polling never overwrites user's typing
@@ -6562,6 +6784,9 @@ export function AdminPortalView() {
     }
     if (!dirtyFieldsRef.current.has('billingModel')) {
       setBillingModelInput(S.googleConfig.billingModel || 'postpaid');
+    }
+    if (!dirtyFieldsRef.current.has('postpaidWaiterApproval')) {
+      setPostpaidWaiterApprovalInput(Boolean(S.googleConfig.postpaidWaiterApproval));
     }
   }, [S.googleConfig]);
 
@@ -7668,6 +7893,44 @@ export function AdminPortalView() {
               </button>
             </div>
 
+            {billingModelInput === 'postpaid' && (
+              <label
+                style={{
+                  display: 'flex',
+                  alignItems: 'flex-start',
+                  gap: '10px',
+                  padding: '12px',
+                  borderRadius: '12px',
+                  background: postpaidWaiterApprovalInput
+                    ? 'rgba(16, 185, 129, 0.14)'
+                    : 'rgba(255,255,255,0.03)',
+                  border: postpaidWaiterApprovalInput
+                    ? '1.5px solid #10b981'
+                    : '1px solid #444',
+                  cursor: 'pointer',
+                  marginBottom: '12px',
+                }}
+              >
+                <input
+                  type="checkbox"
+                  checked={postpaidWaiterApprovalInput}
+                  onChange={(e) => {
+                    dirtyFieldsRef.current.add('postpaidWaiterApproval');
+                    setPostpaidWaiterApprovalInput(e.target.checked);
+                  }}
+                  style={{ marginTop: '3px', width: '16px', height: '16px', accentColor: '#10b981' }}
+                />
+                <div>
+                  <div style={{ fontWeight: 'bold', fontSize: '13.5px' }}>
+                    🛎️ Enable Waiter Approval Mode (Postpaid)
+                  </div>
+                  <div className="mu" style={{ fontSize: '11.5px', marginTop: '3px' }}>
+                    Customer orders placed in Postpaid mode will first go to the <b>Waiter&apos;s Approvals</b> tab. Once the waiter approves, the order is released to the <b>Chef KDS</b>.
+                  </div>
+                </div>
+              </label>
+            )}
+
             <div
               style={{
                 marginTop: '14px',
@@ -7924,6 +8187,7 @@ export function AdminPortalView() {
               onClick={async () => {
                 const nextCfg = {
                   billingModel: billingModelInput,
+                  postpaidWaiterApproval: billingModelInput === 'postpaid' ? postpaidWaiterApprovalInput : false,
                   upiId: upiIdInput.trim(),
                   upiName: upiNameInput.trim() || defaultUpiName,
                   upiQrImageUrl: upiQrImageUrlInput.trim(),
@@ -7932,9 +8196,10 @@ export function AdminPortalView() {
                 dirtyFieldsRef.current.delete('upiName');
                 dirtyFieldsRef.current.delete('upiQrImageUrl');
                 dirtyFieldsRef.current.delete('billingModel');
+                dirtyFieldsRef.current.delete('postpaidWaiterApproval');
                 saveGoogleConfig(nextCfg);
                 await syncToGoogleSheets(nextCfg);
-                say(`Billing model (${billingModelInput.toUpperCase()}) & UPI ID (${upiIdInput || 'Saved'}) synced ✅`);
+                say(`Billing model (${billingModelInput.toUpperCase()}${billingModelInput === 'postpaid' && postpaidWaiterApprovalInput ? ' + WAITER APPROVAL' : ''}) & UPI ID (${upiIdInput || 'Saved'}) synced ✅`);
               }}
             >
               💾 Save &amp; Sync Billing Model &amp; UPI ID

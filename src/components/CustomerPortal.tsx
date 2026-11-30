@@ -2782,16 +2782,20 @@ export function OrderTabView() {
                       style={
                         o.paymentPending
                           ? { background: '#f59e0b', color: '#000', fontWeight: 'bold' }
-                          : o.prepaid
-                            ? { background: '#10b981', color: '#fff', fontWeight: 'bold' }
-                            : {}
+                          : o.waiterApprovalPending
+                            ? { background: '#0ea5e9', color: '#fff', fontWeight: 'bold' }
+                            : o.prepaid
+                              ? { background: '#10b981', color: '#fff', fontWeight: 'bold' }
+                              : {}
                       }
                     >
                       {o.paymentPending
                         ? '⏳ PENDING PAYMENT'
-                        : o.prepaid
-                          ? '🟢 PAID · PREPARING'
-                          : ORDER_STATUS_LABELS[o.st]}
+                        : o.waiterApprovalPending
+                          ? '🛎️ WAITING FOR WAITER APPROVAL'
+                          : o.prepaid
+                            ? '🟢 PAID · PREPARING'
+                            : ORDER_STATUS_LABELS[o.st]}
                     </span>
                   </div>
                   {o.paymentPending ? (
@@ -2807,6 +2811,20 @@ export function OrderTabView() {
                       }}
                     >
                       💳 Order placed! Complete payment above so chef can start cooking.
+                    </div>
+                  ) : o.waiterApprovalPending ? (
+                    <div
+                      style={{
+                        margin: '10px 0 8px',
+                        padding: '8px 12px',
+                        borderRadius: '8px',
+                        background: 'rgba(14, 165, 233, 0.12)',
+                        border: '1px dashed #0ea5e9',
+                        fontSize: '12px',
+                        color: '#38bdf8',
+                      }}
+                    >
+                      🛎️ Order placed! Waiting for your waiter to confirm — once approved, the chef will start cooking right away.
                     </div>
                   ) : (
                     <div className="steps" style={{ margin: '10px 0 6px' }}>

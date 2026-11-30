@@ -89,6 +89,7 @@ export function buildSheetRowsForState(
     ['upiName', state.googleConfig?.upiName || '', new Date().toISOString()],
     ['upiQrImageUrl', state.googleConfig?.upiQrImageUrl || '', new Date().toISOString()],
     ['billing_model', state.googleConfig?.billingModel || 'postpaid', new Date().toISOString()],
+    ['postpaid_waiter_approval', Boolean(state.googleConfig?.postpaidWaiterApproval), new Date().toISOString()],
     ['gst_enabled', gstEnabled, new Date().toISOString()],
     ['gst_rate', gstRate, new Date().toISOString()],
     ['gst_mode', gstMode, new Date().toISOString()],
@@ -256,7 +257,11 @@ export function buildSheetRowsForState(
         summary,
         totalQty,
         ordSub,
-        ORDER_STATUS_LABELS[o.st] || String(o.st),
+        o.waiterApprovalPending
+          ? 'Pending Waiter Approval'
+          : o.paymentPending
+            ? 'Pending Payment'
+            : (ORDER_STATUS_LABELS[o.st] || String(o.st)),
         state.paid ? 'PAID' : 'UNPAID',
         state.paid ? state.pm : 'Pending',
         !!o.vip,
@@ -842,6 +847,9 @@ export function parseConfigFromSheetRows(
     if (key === 'billing_model' && (val === 'prepaid' || val === 'postpaid')) {
       cfg.billingModel = val;
     }
+    if (key === 'postpaid_waiter_approval' && val !== '') {
+      cfg.postpaidWaiterApproval = val.toLowerCase() === 'true' || val === '1';
+    }
     if (key === 'gst_enabled' && val !== '') {
       cfg.gstEnabled = val.toUpperCase() !== 'FALSE' && val !== '0';
     }
@@ -1028,6 +1036,7 @@ export interface PulledSheetOrder {
   paymentMethod: string;
   paymentPending?: boolean;
   prepaid?: boolean;
+  waiterApprovalPending?: boolean;
   customerPaidReported?: boolean;
   customerUtr?: string;
   paymentReportedAt?: string;
@@ -1155,7 +1164,11 @@ export function buildSingleOrderSheetRows(
       o.itemsRaw,
       o.totalQty,
       o.amountInr,
-      ORDER_STATUS_LABELS[o.st] || String(o.st),
+      o.waiterApprovalPending
+        ? 'Pending Waiter Approval'
+        : o.paymentPending
+          ? 'Pending Payment'
+          : (ORDER_STATUS_LABELS[o.st] || String(o.st)),
       o.billStatus,
       o.paymentMethod,
       o.vip,
@@ -1263,6 +1276,8 @@ export function parseOrdersFromSheetRows(
         paymentMethod.toLowerCase().includes('prepaid') ||
         ks === 'pending payment';
       const isPaymentPending = isPrepaidOrder && billStatus !== 'PAID';
+      const isWaiterApprovalPending =
+        ks === 'pending waiter approval' && st !== 5;
       out.push({
         id: orderId,
         businessDate,
@@ -1286,6 +1301,7 @@ export function parseOrdersFromSheetRows(
         paymentMethod,
         paymentPending: isPaymentPending,
         prepaid: isPrepaidOrder,
+        waiterApprovalPending: isWaiterApprovalPending,
         customerPaidReported: billStatus.toUpperCase().includes('CLAIMED'),
         customerUtr: (billStatus.match(/UTR[:\s]+([A-Za-z0-9]+)/i)?.[1]) || '',
         vip,

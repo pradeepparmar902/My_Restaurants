@@ -67,4 +67,22 @@
 
 ---
 
-*Last Updated: 22 Nov 2026*
+## 💳 5. Permanent 1-Tap UPI Payment Link Fix (Zero "Bank Limit Exceeded" Error)
+
+* **Status:** `📋 Pending Decision (Option 1 vs Option 2)`
+* **Root Cause:**
+  * Consumer handles (`@okaxis`, `@oksbi`, `@okicici`, `@okhdfcbank`) are classified by NPCI as P2P even if linked to a business bank account.
+  * Google Pay & PhonePe block **unsigned browser deep links** (`upi://pay` / `tez://upi/pay`) with the generic *"You've exceeded the bank limit for this payment"* error, whereas camera/gallery QR scans pass NPCI's trust check.
+* **Permanent Solution Options:**
+  1. **Option 1 — 0% UPI MDR Payment Gateway (Razorpay / Cashfree / PhonePe PG) [Recommended]:**
+     * Generates cryptographically signed (`&sign=`) NPCI Merchant Intents with verified `mc` & `orgid` so 1-tap GPay/PhonePe/Paytm buttons work 100% reliably with zero bank-limit blocks.
+     * Auto-confirms payments via webhook (`/api/payments/webhook`) and marks bills PAID in real time.
+     * Supports multi-restaurant direct settlement via Razorpay Route / Cashfree Easy Split.
+     * Backend stub already exists at `src/app/api/payments/create/route.ts`.
+  2. **Option 2 — Zero-Gateway Direct UPI (Merchant `@okbiz` VPA + Gallery QR Flow):**
+     * Register a true Google Pay for Business merchant VPA (`@okbizaxis` / `@okbizicici` / `@okbizhdfc` / `@okbizsbi`) with `mc=5812` (Restaurants MCC) + `tr=<orderRef>`.
+     * Provide a 1-tap **"Save Payment QR"** + **"Open Google Pay to Scan from Gallery"** flow (plus 1-tap Copy UPI ID & Amount), which uses Google Pay's QR trust path up to ₹1,00,000 with zero bank-limit errors.
+
+---
+
+*Last Updated: 30 Nov 2026*
