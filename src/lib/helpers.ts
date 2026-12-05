@@ -444,19 +444,12 @@ export function buildUpiUri(params: {
   }
 
   // Clean and sanitize Payee Name for NPCI bank switch compliance
-  let rawName = (params.payeeName || '').trim();
-  if (!rawName || rawName === 'Restaurant') {
-    if (cleanId.toLowerCase().startsWith('pradeepparmar')) {
-      rawName = 'PRADEEP PARMAR';
-    } else {
-      rawName = 'Bharat Dhaba';
-    }
-  }
-  const sanitizedName = (rawName || 'PRADEEP PARMAR')
+  const rawName = (params.payeeName || '').trim() || 'Restaurant';
+  const sanitizedName = rawName
     .replace(/[_\-]+/g, ' ')
     .replace(/[^\w\s]/g, '')
     .trim();
-  const cleanName = encodeURIComponent(sanitizedName);
+  const cleanName = encodeURIComponent(sanitizedName || 'Restaurant');
   const amountPart = !params.skipAmount && params.amount > 0 ? `&am=${Number(params.amount).toFixed(2)}` : '';
   const trPart = params.tr ? `&tr=${encodeURIComponent(params.tr)}` : `&tr=TADKA${Date.now().toString(36).toUpperCase()}`;
   const notePart = params.note ? `&tn=${encodeURIComponent(params.note.replace(/[^\w\s]/g, '').trim())}` : '&tn=OrderPayment';
@@ -494,15 +487,12 @@ export function buildGPayIntentUri(params: {
   const cleanId = rawId.replace(/\s+/g, '');
   if (!cleanId || !cleanId.includes('@')) return '';
 
-  let rawName = (params.payeeName || '').trim();
-  if (!rawName || rawName === 'Restaurant') {
-    rawName = 'Bharat Dhaba';
-  }
-  const sanitizedName = (rawName || 'Bharat Dhaba')
+  const rawName = (params.payeeName || '').trim() || 'Restaurant';
+  const sanitizedName = rawName
     .replace(/[_\-]+/g, ' ')
     .replace(/[^\w\s]/g, '')
     .trim();
-  const cleanName = encodeURIComponent(sanitizedName || 'Bharat Dhaba');
+  const cleanName = encodeURIComponent(sanitizedName || 'Restaurant');
   const amountPart = !params.skipAmount && params.amount > 0 ? `&am=${Number(params.amount).toFixed(2)}` : '';
 
   // Minimal standard NPCI format without mc/tr flags that trigger bank intent limits
@@ -532,15 +522,12 @@ export function buildGPayFallbackUri(params: {
   const cleanId = rawId.replace(/\s+/g, '');
   if (!cleanId || !cleanId.includes('@')) return '';
 
-  let rawName = (params.payeeName || '').trim();
-  if (!rawName || rawName === 'Restaurant') {
-    rawName = 'Bharat Dhaba';
-  }
-  const sanitizedName = (rawName || 'Bharat Dhaba')
+  const rawName = (params.payeeName || '').trim() || 'Restaurant';
+  const sanitizedName = rawName
     .replace(/[_\-]+/g, ' ')
     .replace(/[^\w\s]/g, '')
     .trim();
-  const cleanName = encodeURIComponent(sanitizedName || 'Bharat Dhaba');
+  const cleanName = encodeURIComponent(sanitizedName || 'Restaurant');
   const amountPart = !params.skipAmount && params.amount > 0 ? `&am=${Number(params.amount).toFixed(2)}` : '';
 
   const queryParams = `pa=${cleanId}&pn=${cleanName}${amountPart}&cu=INR`;
@@ -562,19 +549,12 @@ export function buildPhonePeIntentUri(params: {
   const cleanId = rawId.replace(/\s+/g, '');
   if (!cleanId || !cleanId.includes('@')) return '';
 
-  let rawName = (params.payeeName || '').trim();
-  if (!rawName || rawName === 'Restaurant') {
-    if (cleanId.toLowerCase().startsWith('pradeepparmar')) {
-      rawName = 'PRADEEP PARMAR';
-    } else {
-      rawName = 'Bharat Dhaba';
-    }
-  }
-  const sanitizedName = (rawName || 'PRADEEP PARMAR')
+  const rawName = (params.payeeName || '').trim() || 'Restaurant';
+  const sanitizedName = rawName
     .replace(/[_\-]+/g, ' ')
     .replace(/[^\w\s]/g, '')
     .trim();
-  const cleanName = encodeURIComponent(sanitizedName);
+  const cleanName = encodeURIComponent(sanitizedName || 'Restaurant');
   const amountPart = !params.skipAmount && params.amount > 0 ? `&am=${Number(params.amount).toFixed(2)}` : '';
   const notePart = params.note ? `&tn=${encodeURIComponent(params.note.replace(/[^\w\s]/g, '').trim())}` : '&tn=OrderPayment';
 
@@ -596,19 +576,12 @@ export function buildPaytmIntentUri(params: {
   const cleanId = rawId.replace(/\s+/g, '');
   if (!cleanId || !cleanId.includes('@')) return '';
 
-  let rawName = (params.payeeName || '').trim();
-  if (!rawName || rawName === 'Restaurant') {
-    if (cleanId.toLowerCase().startsWith('pradeepparmar')) {
-      rawName = 'PRADEEP PARMAR';
-    } else {
-      rawName = 'Bharat Dhaba';
-    }
-  }
-  const sanitizedName = (rawName || 'PRADEEP PARMAR')
+  const rawName = (params.payeeName || '').trim() || 'Restaurant';
+  const sanitizedName = rawName
     .replace(/[_\-]+/g, ' ')
     .replace(/[^\w\s]/g, '')
     .trim();
-  const cleanName = encodeURIComponent(sanitizedName);
+  const cleanName = encodeURIComponent(sanitizedName || 'Restaurant');
   const amountPart = !params.skipAmount && params.amount > 0 ? `&am=${Number(params.amount).toFixed(2)}` : '';
 
   return `paytmmp://pay?pa=${cleanId}&pn=${cleanName}${amountPart}&cu=INR`;

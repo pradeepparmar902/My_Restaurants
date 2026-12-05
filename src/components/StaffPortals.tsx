@@ -5907,10 +5907,10 @@ export function WhatsAppTemplatesManagerSection() {
     setTimeout(() => setIsSaving(false), 600);
   };
 
-  // Sample data dictionary for live preview
+  // Sample data dictionary for live preview (100% dynamic per restaurant)
   const sampleData = useMemo(() => {
-    const restName = S.googleConfig.restaurantName || 'Bhart Dhab';
-    const upiId = S.googleConfig.upiId || 'info.exoticaholidays@oksbi';
+    const restName = (S.googleConfig.restaurantName || '').trim() || 'Your Restaurant';
+    const upiId = (S.googleConfig.upiId || '').trim() || 'yourbusiness@upi';
     const gstRate = S.googleConfig.gstRate ?? 5;
     const subtotal = 240;
     const discount = 50;
@@ -5930,7 +5930,7 @@ export function WhatsAppTemplatesManagerSection() {
     if (S.googleConfig.instagramHandle) socialParts.push(`📸 Instagram: @${S.googleConfig.instagramHandle.replace(/^@/, '')}`);
     if (S.googleConfig.facebookUrl) socialParts.push(`👍 Facebook: ${S.googleConfig.facebookUrl}`);
     if (socialParts.length === 0) {
-      socialParts.push('⭐ Google Review: https://g.page/r/bhart-dhab-review', '📸 Instagram: @bhartdhab');
+      socialParts.push('⭐ Google Review: https://g.page/r/your-restaurant-review', '📸 Instagram: @yourrestaurant');
     }
 
     const offerParts: string[] = [];
@@ -5944,7 +5944,7 @@ export function WhatsAppTemplatesManagerSection() {
     return {
       restaurantName: restName,
       restaurantTagline: S.googleConfig.restaurantTagline || 'Authentic Flavors, Fresh Every Day',
-      greetings: 'Namaste! Welcome to Bhart Dhab 🙏',
+      greetings: `Namaste! Welcome to ${restName} 🙏`,
       customerName: 'Pradeep',
       customerMobile: '+919819984437',
       counterNo: 'C7',
@@ -6424,11 +6424,11 @@ export function WhatsAppTemplatesManagerSection() {
                   color: '#fff',
                 }}
               >
-                {(S.googleConfig.restaurantName || 'B')[0]}
+                {(S.googleConfig.restaurantName || 'R')[0]}
               </div>
               <div>
                 <div style={{ fontSize: '12.5px', fontWeight: 600, color: '#e9edef' }}>
-                  {S.googleConfig.restaurantName || 'Bhart Dhab'}
+                  {S.googleConfig.restaurantName || 'Your Restaurant'}
                 </div>
                 <div style={{ fontSize: '10.5px', color: '#8696a0' }}>Online · Business Account</div>
               </div>

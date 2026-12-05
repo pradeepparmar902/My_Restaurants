@@ -593,19 +593,21 @@ export function buildOrderWhatsAppPayload(params: {
 
   const restaurantName =
     (googleConfig?.restaurantName || '').trim() ||
-    (activeWorkspaceSlug === 'bhart-dhab' ? 'Bhart Dhab' : 'Tadka Restaurant');
+    (activeWorkspaceSlug
+      ? activeWorkspaceSlug.replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
+      : 'Restaurant');
 
-  // Format UPI Link for prepaid
-  const upiId =
-    (googleConfig?.upiId || '').trim() ||
-    (activeWorkspaceSlug === 'bhart-dhab' ? 'info.exoticaholidays@oksbi' : 'info.exoticaholidays@oksbi');
+  // Format UPI Link for prepaid (strictly dynamic per restaurant)
+  const upiId = (googleConfig?.upiId || '').trim();
   const upiName = (googleConfig?.upiName || '').trim() || restaurantName;
-  const paymentLink = buildUpiUri({
-    upiId,
-    payeeName: upiName,
-    amount: finalTotal,
-    note: `Counter ${counterNo} Table ${tableNo}`,
-  });
+  const paymentLink = upiId
+    ? buildUpiUri({
+        upiId,
+        payeeName: upiName,
+        amount: finalTotal,
+        note: `Counter ${counterNo} Table ${tableNo}`,
+      })
+    : '';
 
   // Social Links
   const socialParts: string[] = [];
@@ -735,7 +737,9 @@ export function buildFinalBillWhatsAppPayload(params: {
 
   const restaurantName =
     (googleConfig?.restaurantName || '').trim() ||
-    (activeWorkspaceSlug === 'bhart-dhab' ? 'Bhart Dhab' : 'Tadka Restaurant');
+    (activeWorkspaceSlug
+      ? activeWorkspaceSlug.replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
+      : 'Restaurant');
 
   const socialParts: string[] = [];
   if (googleConfig?.googleReviewUrl) {
