@@ -19,6 +19,7 @@ flowchart TD
     classDef chef fill:#ea580c,stroke:#fb923c,color:#ffffff,stroke-width:2px
     classDef waiter fill:#7c3aed,stroke:#a78bfa,color:#ffffff,stroke-width:2px
     classDef done fill:#0d9488,stroke:#2dd4bf,color:#ffffff,stroke-width:2px
+    classDef whatsapp fill:#16a34a,stroke:#4ade80,color:#ffffff,stroke-width:3px
 
     M0["🚚 Master App: Tadka Truck"]:::master --> M1["🏢 Super Admin: Create Sub-Restaurants (Bharat Dhaba, Rest #3..#N)"]:::master
     M1 --> S_ADMIN["⚙️ Each Restaurant Own Setup: Tables Active/Inactive · Menu Active/Out/Delete · Billing Mode & UPI"]:::setup
@@ -26,12 +27,14 @@ flowchart TD
     A --> B{"Table Active?"}:::decision
     B -- "No" --> B1["🔒 Table Locked - Order Blocked"]:::locked
     B -- "Yes" --> C["🍽️ Menu Tab (Active Dishes Only) -> Place Order"]:::customer
+    C -.-> WA1(["🟢📲 WhatsApp -> Customer: Order Confirmed + Pay Link"]):::whatsapp
     C --> E{"Restaurant Billing Model?"}:::decision
 
     E -- "Prepaid" --> P1["⚡ Pending Payment - UPI QR Shown"]:::prepaid
     P1 --> P2["🚫 Hidden from Chef KDS"]:::locked
     P1 --> P3["💳 Waiter Verifies Payment"]:::prepaid
-    P3 --> K1
+    P3 -.-> WA2(["🟢📲 WhatsApp -> Customer: Payment Verified & Cooking"]):::whatsapp
+    P3 --> K1["👨‍🍳 Chef KDS: NEW"]:::chef
 
     E -- "Postpaid + Waiter Approval" --> W1["🛎️ Waiting for Waiter Approval"]:::approval
     W1 --> W2["🚫 Hidden from Chef KDS"]:::locked
@@ -42,11 +45,13 @@ flowchart TD
     E -- "Postpaid Standard" --> S0["🍽️ Direct to Kitchen"]:::postpaid
     S0 --> K1
 
-    K1["👨‍🍳 Chef KDS: NEW"]:::chef --> K2["🔥 Start Cooking"]:::chef
+    K1 --> K2["🔥 Start Cooking"]:::chef
     K2 --> K3["✅ Mark Ready"]:::chef
     K3 --> S1["🛎️ Waiter: Mark Delivered"]:::waiter
     S1 --> BL["💳 Bill Tab: GST + Split + Pay"]:::waiter
-    BL --> DONE["🎉 Paid + WhatsApp Receipt + Stars"]:::done
+    BL -.-> WA3(["🟢📲 WhatsApp -> Customer: Itemized GST Bill + Pay Link"]):::whatsapp
+    BL --> DONE["🎉 Paid + Loyalty Stars + Scratch Card"]:::done
+    DONE -.-> WA4(["🟢📲 WhatsApp -> Customer: Paid Tax Receipt"]):::whatsapp
 ```
 
 ---
